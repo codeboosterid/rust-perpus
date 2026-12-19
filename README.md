@@ -7,3 +7,5 @@ Proyek belajar Rust.
 ```bash
 cargo run
 ```
+
+Versi Rust dikunci di rust-toolchain.toml.
