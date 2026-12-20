@@ -1,6 +1,6 @@
 use std::io;
 
-//Data buku tida pernah berubah -> const
+//Data buku tidak pernah berubah -> const
 const JUMLAH: usize = 5;
 const KATALOG: [(&str, &str, u16); JUMLAH] = [
     ("Laskar Pelangi", "Andrea Hirata", 2005),
