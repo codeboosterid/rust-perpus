@@ -2,19 +2,52 @@ use std::io;
 
 //Data buku tidak pernah berubah -> const
 const JUMLAH: usize = 5;
-const KATALOG: [(&str, &str, u16); JUMLAH] = [
-    ("Laskar Pelangi", "Andrea Hirata", 2005),
-    ("Bumi Manusia", "Pramoedya", 1980),
-    ("Ronggeng Dukuh Paruk", "Ahmad Tohari", 1982),
-    ("Negeri 5 Menara", "A. Fuadi", 2009),
-    ("Cantik Itu Luka", "Eka Kurniawan", 2002),
+// Cetakan (formulir) untuk satu buku
+struct Buku {
+    judul: &'static str,
+    penulis: &'static str,
+    tahun: u16,
+}
+const KATALOG: [Buku; JUMLAH] = [
+    Buku {
+        judul: "Laskar Pelangi",
+        penulis: "Andrea Hirata",
+        tahun: 2005,
+    },
+    Buku {
+        judul: "Bumi Manusia",
+        penulis: "Pramoedya",
+        tahun: 1980,
+    },
+    Buku {
+        judul: "Ronggeng Dukuh Paruk",
+        penulis: "Ahmad Tohari",
+        tahun: 1982,
+    },
+    Buku {
+        judul: "Negeri 5 Menara",
+        penulis: "A. Fuadi",
+        tahun: 2009,
+    },
+    Buku {
+        judul: "Cantik Itu Luka",
+        penulis: "Eka Kurniawan",
+        tahun: 2002,
+    },
 ];
 
 fn tampilkan(dipinjam: &[bool; JUMLAH]) {
     for i in 0..JUMLAH {
-        let (judul, penulis, tahun) = KATALOG[i];
+        let buku = &KATALOG[i];
         let status = if dipinjam[i] { "Dipinjam" } else { "Tersedia" };
-        println!("{}. {judul} - {penulis} ({tahun}) [{status}]", i + 1);
+        println!(
+            "{}. {} - {} ({}) [{}]",
+            i + 1,
+            buku.judul,
+            buku.penulis,
+            buku.tahun,
+            status
+        );
     }
 }
 
@@ -26,10 +59,10 @@ fn pinjam(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
 
     let i = nomor - 1;
     if dipinjam[i] {
-        println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].0);
+        println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].judul);
     } else {
         dipinjam[i] = true;
-        println!("Berhasil meminjam \"{}\".", KATALOG[i].0);
+        println!("Berhasil meminjam \"{}\".", KATALOG[i].judul);
     }
 }
 
@@ -41,10 +74,10 @@ fn kembalikan(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
 
     let i = nomor - 1;
     if !dipinjam[i] {
-        println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].0);
+        println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
     } else {
         dipinjam[i] = false;
-        println!("Terimakasih \"{}\" sudah kembali.", KATALOG[i].0);
+        println!("Terimakasih \"{}\" sudah kembali.", KATALOG[i].judul);
     }
 }
 
