@@ -13,7 +13,9 @@ struct Buku {
 #[derive(Debug, Clone, Copy)]
 struct IdBuku(usize);
 const KATALOG: [Buku; JUMLAH] = [
-    Buku::baru("Laskar Pelangi").penulis("Andrea Hirata"),
+    Buku::baru("Laskar Pelangi")
+        .penulis("Andrea Hirata")
+        .tahun(2025),
     Buku::baru("Bumi Manusia dan Hawan")
         .penulis("Pramoedya")
         .tahun(1980),
