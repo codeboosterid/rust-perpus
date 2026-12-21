@@ -9,21 +9,28 @@ struct Buku {
     penulis: &'static str,
     tahun: u16,
 }
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum StatusBuku {
     Tersedia,
-    Dipinjam,
+    Dipinjam { anggota: u16 },
 }
 
 impl StatusBuku {
-    fn teks(&self) -> &'static str {
+    fn teks(&self) -> String {
         match self {
-            StatusBuku::Tersedia => "Tersedia",
-            StatusBuku::Dipinjam => "Dipinjam",
+            StatusBuku::Tersedia => String::from("Tersedia"),
+            StatusBuku::Dipinjam { anggota } => format!("Dipinjam oleh anggota #{anggota}"),
         }
     }
 }
+
+fn baca_anggota() -> u16 {
+    println!("Nomor anggota:");
+    let mut teks = String::new();
+    io::stdin().read_line(&mut teks).expect("gagal membaca");
+    teks.trim().parse().unwrap_or(0)
+}
+
 #[derive(Debug, Clone, Copy)]
 struct IdBuku(usize);
 const KATALOG: [Buku; JUMLAH] = [
@@ -87,10 +94,15 @@ fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     }
 
     let i = nomor - 1;
-    if status[i] == StatusBuku::Dipinjam {
+    if status[i] != StatusBuku::Tersedia {
         println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].judul);
     } else {
-        status[i] = StatusBuku::Dipinjam;
+        let anggota = baca_anggota();
+        if anggota == 0 {
+            println!("Nomor anggota tidak valid.");
+            return;
+        }
+        status[i] = StatusBuku::Dipinjam { anggota };
         println!("Berhasil meminjam \"{}\".", KATALOG[i].judul);
     }
 }
