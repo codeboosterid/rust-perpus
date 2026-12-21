@@ -10,6 +10,20 @@ struct Buku {
     tahun: u16,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum StatusBuku {
+    Tersedia,
+    Dipinjam,
+}
+
+impl StatusBuku {
+    fn teks(&self) -> &'static str {
+        match self {
+            StatusBuku::Tersedia => "Tersedia",
+            StatusBuku::Dipinjam => "Dipinjam",
+        }
+    }
+}
 #[derive(Debug, Clone, Copy)]
 struct IdBuku(usize);
 const KATALOG: [Buku; JUMLAH] = [
@@ -57,15 +71,15 @@ impl Buku {
     }
 }
 
-fn tampilkan(dipinjam: &[bool; JUMLAH]) {
+fn tampilkan(status: &[StatusBuku; JUMLAH]) {
     for i in 0..JUMLAH {
         let buku = &KATALOG[i];
-        let status = if dipinjam[i] { "Dipinjam" } else { "Tersedia" };
-        println!("{}. {} [{}]", i + 1, buku.info(), status);
+        //match: cek saklar ada di posisi Manusia
+        println!("{}. {} [{}]", i + 1, buku.info(), status[i].teks());
     } // ← penutup for
 } // ← penutup fn
 
-fn pinjam(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
+fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     let nomor = id.0;
     if nomor == 0 || nomor > JUMLAH {
         println!("Nomor {nomor} tidak ada");
@@ -73,15 +87,15 @@ fn pinjam(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
     }
 
     let i = nomor - 1;
-    if dipinjam[i] {
+    if status[i] == StatusBuku::Dipinjam {
         println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].judul);
     } else {
-        dipinjam[i] = true;
+        status[i] = StatusBuku::Dipinjam;
         println!("Berhasil meminjam \"{}\".", KATALOG[i].judul);
     }
 }
 
-fn kembalikan(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
+fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     let nomor = id.0;
 
     if nomor == 0 || nomor > JUMLAH {
@@ -90,10 +104,10 @@ fn kembalikan(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
     }
 
     let i = nomor - 1;
-    if !dipinjam[i] {
+    if status[i] == StatusBuku::Tersedia {
         println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
     } else {
-        dipinjam[i] = false;
+        status[i] = StatusBuku::Tersedia;
         println!("Terimakasih \"{}\" sudah kembali.", KATALOG[i].judul);
     }
 }
@@ -106,15 +120,16 @@ fn baca_nomor() -> IdBuku {
 }
 
 fn main() {
-    let mut dipinjam = [false; JUMLAH];
+    let mut status = [StatusBuku::Tersedia; JUMLAH];
+
     loop {
         println!("\n1) Daftar  2) Pinjam  3) Kembalikan  0) Keluar");
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
-            "1" => tampilkan(&dipinjam),
-            "2" => pinjam(&mut dipinjam, baca_nomor()),
-            "3" => kembalikan(&mut dipinjam, baca_nomor()),
+            "1" => tampilkan(&status),
+            "2" => pinjam(&mut status, baca_nomor()),
+            "3" => kembalikan(&mut status, baca_nomor()),
             "0" => break,
             _ => println!("Pilihan tidak dikenal."),
         }
