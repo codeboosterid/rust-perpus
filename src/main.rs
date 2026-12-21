@@ -9,47 +9,33 @@ struct Buku {
     tahun: u16,
 }
 const KATALOG: [Buku; JUMLAH] = [
-    Buku {
-        judul: "Laskar Pelangi",
-        penulis: "Andrea Hirata",
-        tahun: 2005,
-    },
-    Buku {
-        judul: "Bumi Manusia",
-        penulis: "Pramoedya",
-        tahun: 1980,
-    },
-    Buku {
-        judul: "Ronggeng Dukuh Paruk",
-        penulis: "Ahmad Tohari",
-        tahun: 1982,
-    },
-    Buku {
-        judul: "Negeri 5 Menara",
-        penulis: "A. Fuadi",
-        tahun: 2009,
-    },
-    Buku {
-        judul: "Cantik Itu Luka",
-        penulis: "Eka Kurniawan",
-        tahun: 2002,
-    },
+    Buku::baru("Laskar Pelangi", "Andrea Hirata", 2005),
+    Buku::baru("Bumi Manusia", "Pramoedya", 1980),
+    Buku::baru("Ronggeng Dukuh Paruk", "Ahmad Tohari", 1982),
+    Buku::baru("Negeri 5 Menara", "Ahmad Fuadi", 2009),
+    Buku::baru("Cantik Itu Luka", "Eka Kurniawan", 2002),
 ];
+
+impl Buku {
+    const fn baru(judul: &'static str, penulis: &'static str, tahun: u16) -> Self {
+        Self {
+            judul,
+            penulis,
+            tahun,
+        }
+    }
+    fn info(&self) -> String {
+        format!("{} - {} ({})", self.judul, self.penulis, self.tahun)
+    }
+}
 
 fn tampilkan(dipinjam: &[bool; JUMLAH]) {
     for i in 0..JUMLAH {
         let buku = &KATALOG[i];
         let status = if dipinjam[i] { "Dipinjam" } else { "Tersedia" };
-        println!(
-            "{}. {} - {} ({}) [{}]",
-            i + 1,
-            buku.judul,
-            buku.penulis,
-            buku.tahun,
-            status
-        );
-    }
-}
+        println!("{}. {} [{}]", i + 1, buku.info(), status);
+    } // ← penutup for
+} // ← penutup fn
 
 fn pinjam(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
     if nomor == 0 || nomor > JUMLAH {
