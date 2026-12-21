@@ -135,6 +135,24 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     }
 }
 
+fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
+    let nomor = id.0;
+    if nomor == 0 || nomor > JUMLAH {
+        println!("Nomor {nomor} tidak ada.");
+        return;
+    }
+
+    let i = nomor - 1;
+    if let StatusBuku::Dipinjam { anggota } = status[i] {
+        println!(
+            "\"{}\" sedang dipinjam anggota #{anggota}.",
+            KATALOG[i].judul
+        );
+    } else {
+        println!("\"{}\" ada di rak, silakan dipinjam.", KATALOG[i].judul);
+    }
+}
+
 fn baca_nomor() -> IdBuku {
     println!("Nomor buku (1-{JUMLAH}):");
     let mut teks = String::new();
@@ -146,13 +164,14 @@ fn main() {
     let mut status = [StatusBuku::Tersedia; JUMLAH];
 
     loop {
-        println!("\n1) Daftar  2) Pinjam  3) Kembalikan  0) Keluar");
+        println!("\n1) Daftar  2) Pinjam  3) Kembalikan 4)Cek Pinjaman 0) Keluar");
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
             "1" => tampilkan(&status),
             "2" => pinjam(&mut status, baca_nomor()),
             "3" => kembalikan(&mut status, baca_nomor()),
+            "4" => cek_peminjam(&status, baca_nomor()),
             "0" => break,
             _ => println!("Pilihan tidak dikenal."),
         }
