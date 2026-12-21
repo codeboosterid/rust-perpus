@@ -148,6 +148,33 @@ fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
     }
 }
 
+fn cari_judul(kata: &str) -> Option<IdBuku> {
+    if kata.is_empty() {
+        return None;
+    }
+
+    let kata = kata.to_lowercase();
+
+    for (i, buku) in KATALOG.iter().enumerate() {
+        if buku.judul.to_lowercase().contains(&kata) {
+            return Some(IdBuku(i + 1));
+        }
+    }
+    None
+}
+
+fn menu_cari(status: &[StatusBuku; JUMLAH]) {
+    println!("Kata dalam judul:");
+    let mut teks = String::new();
+    io::stdin().read_line(&mut teks).expect("gagal membaca");
+
+    //mathc: buka kotak Option, dua kemungkinan
+    match cari_judul(teks.trim()) {
+        Some(id) => cek_peminjam(status, id),
+        None => println!("Buku tidak ditemukan."),
+    }
+}
+
 fn baca_nomor() -> IdBuku {
     println!("Nomor buku (1-{JUMLAH}):");
     let mut teks = String::new();
@@ -177,6 +204,7 @@ fn main() {
             "3" => kembalikan(&mut status, baca_nomor()),
             "4" => cek_peminjam(&status, baca_nomor()),
             "5" => cek_banyak(&status),
+            "6" => menu_cari(&status),
             "0" => break,
             _ => println!("Pilihan tidak dikenal."),
         }
