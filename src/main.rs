@@ -114,13 +114,24 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
         println!("Nomor {nomor} tidak ada");
         return;
     }
-
     let i = nomor - 1;
-    if status[i] == StatusBuku::Tersedia {
-        println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
-    } else {
-        status[i] = StatusBuku::Tersedia;
-        println!("Terimakasih \"{}\" sudah kembali.", KATALOG[i].judul);
+    let pengembali = baca_anggota();
+    match status[i] {
+        StatusBuku::Tersedia => {
+            println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
+        }
+
+        StatusBuku::Dipinjam { anggota } if anggota == pengembali => {
+            status[i] = StatusBuku::Tersedia;
+            println!(
+                "Terima kasih anggota #{anggota}, \"{}\" sudah kembali.",
+                KATALOG[i].judul
+            );
+        }
+
+        StatusBuku::Dipinjam { anggota } => {
+            println!("Ditolak: buku ini dipinjam anggota #{anggota}, bukan #{pengembali}.");
+        }
     }
 }
 
