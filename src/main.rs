@@ -16,6 +16,12 @@ enum StatusBuku {
 }
 
 impl StatusBuku {
+    fn peminjam(&self) -> Option<u16> {
+        match self {
+            StatusBuku::Dipinjam { anggota } => Some(*anggota),
+            StatusBuku::Tersedia => None,
+        }
+    }
     fn teks(&self) -> String {
         match self {
             StatusBuku::Tersedia => String::from("Tersedia"),
@@ -78,6 +84,16 @@ impl Buku {
     }
 }
 
+impl IdBuku {
+    fn indeks(self) -> Option<usize> {
+        if self.0 == 0 || self.0 > JUMLAH {
+            None
+        } else {
+            Some(self.0 - 1)
+        }
+    }
+}
+
 fn tampilkan(status: &[StatusBuku; JUMLAH]) {
     for i in 0..JUMLAH {
         let buku = &KATALOG[i];
@@ -87,13 +103,10 @@ fn tampilkan(status: &[StatusBuku; JUMLAH]) {
 } // ← penutup fn
 
 fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
-
-    let i = nomor - 1;
+    };
     if status[i] != StatusBuku::Tersedia {
         println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].judul);
     } else {
@@ -108,14 +121,12 @@ fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
 }
 
 fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
+    };
 
-    let i = nomor - 1;
-    let StatusBuku::Dipinjam { anggota } = status[i] else {
+    let Some(anggota) = status[i].peminjam() else {
         println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
         return;
     };
@@ -130,20 +141,44 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
 }
 
 fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada.");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
-
-    let i = nomor - 1;
-    if let StatusBuku::Dipinjam { anggota } = status[i] {
+    };
+    if let Some(anggota) = status[i].peminjam() {
         println!(
             "\"{}\" sedang dipinjam anggota #{anggota}.",
             KATALOG[i].judul
         );
     } else {
         println!("\"{}\" ada di rak, silakan dipinjam.", KATALOG[i].judul);
+    }
+}
+
+fn cari_judul(kata: &str) -> Option<IdBuku> {
+    if kata.is_empty() {
+        return None;
+    }
+
+    let kata = kata.to_lowercase();
+
+    for (i, buku) in KATALOG.iter().enumerate() {
+        if buku.judul.to_lowercase().contains(&kata) {
+            return Some(IdBuku(i + 1));
+        }
+    }
+    None
+}
+
+fn menu_cari(status: &[StatusBuku; JUMLAH]) {
+    println!("Kata dalam judul:");
+    let mut teks = String::new();
+    io::stdin().read_line(&mut teks).expect("gagal membaca");
+
+    // match: buka kotak Option, dua kemungkinan
+    match cari_judul(teks.trim()) {
+        Some(id) => cek_peminjam(status, id),
+        None => println!("Buku tidak ditemukan."),
     }
 }
 
@@ -167,7 +202,9 @@ fn main() {
     let mut status = [StatusBuku::Tersedia; JUMLAH];
 
     loop {
-        println!("\n1) Daftar  2) Pinjam  3) Kembalikan  4) Cek  5) Cek banyak  0) Keluar");
+        println!(
+            "\n1) Daftar  2) Pinjam  3) Kembalikan  4) Cek  5) Cek banyak  6) Cari  0) Keluar"
+        );
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
@@ -176,6 +213,7 @@ fn main() {
             "3" => kembalikan(&mut status, baca_nomor()),
             "4" => cek_peminjam(&status, baca_nomor()),
             "5" => cek_banyak(&status),
+            "6" => menu_cari(&status),
             "0" => break,
             _ => println!("Pilihan tidak dikenal."),
         }
