@@ -16,6 +16,12 @@ enum StatusBuku {
 }
 
 impl StatusBuku {
+    fn peminjam(&sekf)->Option<u16>{
+        match self {
+            StatusBuku::Dipinjam { anggota } => Some(*anggota),
+            StatusBuku::Tersedia => None,
+        }
+    }
     fn teks(&self) -> String {
         match self {
             StatusBuku::Tersedia => String::from("Tersedia"),
@@ -114,12 +120,13 @@ fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     }
 }
 
-fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
+fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku){
     let Some(i) = id.indeks() else {
         println!("Nomor {} tidak ada.", id.0);
         return;
-    };
-    let StatusBuku::Dipinjam { anggota } = status[i] else {
+    }
+
+    let Some(anggota) = status[i].peminjam() else {
         println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
         return;
     };
@@ -129,7 +136,7 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
         return;
     }
 
-    status[i] = StatusBuku::Tersedia;
+    status[i] =StatusBuku::Tersedia;
     println!("Terima kasih, \"{}\" sudah kembali.", KATALOG[i].judul);
 }
 
