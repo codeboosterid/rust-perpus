@@ -202,7 +202,9 @@ fn main() {
     let mut status = [StatusBuku::Tersedia; JUMLAH];
 
     loop {
-        println!("\n1) Daftar  2) Pinjam  3) Kembalikan  4) Cek  5) Cek banyak  0) Keluar");
+        println!(
+            "\n1) Daftar  2) Pinjam  3) Kembalikan  4) Cek  5) Cek banyak  6) Cari  0) Keluar"
+        );
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
