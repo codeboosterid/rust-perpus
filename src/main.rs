@@ -3,11 +3,16 @@ use std::io;
 //Data buku tidak pernah berubah -> const
 const JUMLAH: usize = 5;
 // Cetakan (formulir) untuk satu buku
+#[derive(Debug)]
 struct Buku {
     judul: &'static str,
     penulis: &'static str,
     tahun: u16,
 }
+
+#[derive(Debug, Clone, Copy)]
+struct IdBuku(usize);
+
 const KATALOG: [Buku; JUMLAH] = [
     Buku::baru("Laskar Pelangi", "Andrea Hirata", 2005),
     Buku::baru("Bumi Manusia", "Pramoedya", 1980),
@@ -37,7 +42,8 @@ fn tampilkan(dipinjam: &[bool; JUMLAH]) {
     } // ← penutup for
 } // ← penutup fn
 
-fn pinjam(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
+fn pinjam(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
+    let nomor = id.0;
     if nomor == 0 || nomor > JUMLAH {
         println!("Nomor {nomor} tidak ada");
         return;
@@ -52,7 +58,9 @@ fn pinjam(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
     }
 }
 
-fn kembalikan(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
+fn kembalikan(dipinjam: &mut [bool; JUMLAH], id: IdBuku) {
+    let nomor = id.0;
+
     if nomor == 0 || nomor > JUMLAH {
         println!("Nomor {nomor} tidak ada");
         return;
@@ -67,11 +75,11 @@ fn kembalikan(dipinjam: &mut [bool; JUMLAH], nomor: usize) {
     }
 }
 
-fn baca_nomor() -> usize {
+fn baca_nomor() -> IdBuku {
     println!("Nomor buku (1-{JUMLAH}):");
     let mut teks = String::new();
     io::stdin().read_line(&mut teks).expect("gagal membaca");
-    teks.trim().parse().unwrap_or(0)
+    IdBuku(teks.trim().parse().unwrap_or(0))
 }
 
 fn main() {
