@@ -79,11 +79,11 @@ impl Buku {
 }
 
 impl IdBuku {
-    fn indeks(self)->Option<usize> {
+    fn indeks(self) -> Option<usize> {
         if self.0 == 0 || self.0 > JUMLAH {
             None
-        }else{
-            Some(self.0-1)
+        } else {
+            Some(self.0 - 1)
         }
     }
 }
@@ -97,13 +97,10 @@ fn tampilkan(status: &[StatusBuku; JUMLAH]) {
 } // ← penutup fn
 
 fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
-
-    let i = nomor - 1;
+    };
     if status[i] != StatusBuku::Tersedia {
         println!("Maaf, \"{}\" sedang dipinjam.", KATALOG[i].judul);
     } else {
@@ -118,13 +115,10 @@ fn pinjam(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
 }
 
 fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
-
-    let i = nomor - 1;
+    };
     let StatusBuku::Dipinjam { anggota } = status[i] else {
         println!("\"{}\" tidak sedang dipinjam.", KATALOG[i].judul);
         return;
