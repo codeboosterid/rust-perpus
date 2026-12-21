@@ -126,7 +126,7 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
     }
 
     status[i] = StatusBuku::Tersedia;
-    println!("Terimakasih \"{}\" sudah kembali", KATALOG[i].judul);
+    println!("Terima kasih, \"{}\" sudah kembali.", KATALOG[i].judul);
 }
 
 fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
@@ -155,7 +155,7 @@ fn baca_nomor() -> IdBuku {
 }
 
 fn cek_banyak(status: &[StatusBuku; JUMLAH]) {
-    println!("Cek berapa buku. Ketik 0 untuk selesai");
+    println!("Cek beberapa buku. Ketik 0 untuk selesai.");
 
     while let IdBuku(nomor @ 1..=JUMLAH) = baca_nomor() {
         cek_peminjam(status, IdBuku(nomor));
@@ -167,7 +167,7 @@ fn main() {
     let mut status = [StatusBuku::Tersedia; JUMLAH];
 
     loop {
-        println!("\n1) Daftar  2) Pinjam  3) Kembalikan 4)Cek Pinjaman 5) Cek Banyak 0) Keluar");
+        println!("\n1) Daftar  2) Pinjam  3) Kembalikan  4) Cek  5) Cek banyak  0) Keluar");
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
