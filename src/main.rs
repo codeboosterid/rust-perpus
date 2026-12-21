@@ -154,11 +154,20 @@ fn baca_nomor() -> IdBuku {
     IdBuku(teks.trim().parse().unwrap_or(0))
 }
 
+fn cek_banyak(status: &[StatusBuku; JUMLAH]) {
+    println!("Cek berapa buku. Ketik 0 untuk selesai");
+
+    while let IdBuku(nomor @ 1..=JUMLAH) = baca_nomor() {
+        cek_peminjam(status, IdBuku(nomor));
+    }
+    println!("Selesai mengecek.");
+}
+
 fn main() {
     let mut status = [StatusBuku::Tersedia; JUMLAH];
 
     loop {
-        println!("\n1) Daftar  2) Pinjam  3) Kembalikan 4)Cek Pinjaman 0) Keluar");
+        println!("\n1) Daftar  2) Pinjam  3) Kembalikan 4)Cek Pinjaman 5) Cek Banyak 0) Keluar");
         let mut pilihan = String::new();
         io::stdin().read_line(&mut pilihan).expect("gagal membaca");
         match pilihan.trim() {
@@ -166,6 +175,7 @@ fn main() {
             "2" => pinjam(&mut status, baca_nomor()),
             "3" => kembalikan(&mut status, baca_nomor()),
             "4" => cek_peminjam(&status, baca_nomor()),
+            "5" => cek_banyak(&status),
             "0" => break,
             _ => println!("Pilihan tidak dikenal."),
         }
