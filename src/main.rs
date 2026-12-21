@@ -43,9 +43,7 @@ const KATALOG: [Buku; JUMLAH] = [
     Buku::baru("Laskar Pelangi")
         .penulis("Andrea Hirata")
         .tahun(2005),
-    Buku::baru("Bumi Manusia dan Hawan")
-        .penulis("Pramoedya")
-        .tahun(1980),
+    Buku::baru("Bumi Manusia").penulis("Pramoedya").tahun(1980),
     Buku::baru("Ronggeng Dukuh Paruk")
         .penulis("Ahmad Tohari")
         .tahun(1982),
