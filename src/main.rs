@@ -145,7 +145,7 @@ fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
         println!("Nomor {} tidak ada.", id.0);
         return;
     };
-    if let StatusBuku::Dipinjam { anggota } = status[i] {
+    if let Some(anggota) = status[i].peminjam() {
         println!(
             "\"{}\" sedang dipinjam anggota #{anggota}.",
             KATALOG[i].judul
@@ -175,7 +175,7 @@ fn menu_cari(status: &[StatusBuku; JUMLAH]) {
     let mut teks = String::new();
     io::stdin().read_line(&mut teks).expect("gagal membaca");
 
-    //mathc: buka kotak Option, dua kemungkinan
+    // match: buka kotak Option, dua kemungkinan
     match cari_judul(teks.trim()) {
         Some(id) => cek_peminjam(status, id),
         None => println!("Buku tidak ditemukan."),
