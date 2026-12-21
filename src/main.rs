@@ -13,10 +13,10 @@ struct Buku {
 #[derive(Debug, Clone, Copy)]
 struct IdBuku(usize);
 const KATALOG: [Buku; JUMLAH] = [
-    Buku::baru("Laskar Pelangi")
-        .penulis("Andrea Hirata")
-        .tahun(2005),
-    Buku::baru("Bumi Manusia").penulis("Pramoedya").tahun(1980),
+    Buku::baru("Laskar Pelangi").penulis("Andrea Hirata"),
+    Buku::baru("Bumi Manusia dan Hawan")
+        .penulis("Pramoedya")
+        .tahun(1980),
     Buku::baru("Ronggeng Dukuh Paruk")
         .penulis("Ahmad Tohari")
         .tahun(1982),
@@ -47,7 +47,11 @@ impl Buku {
         self
     }
     fn info(&self) -> String {
-        format!("{} - {} ({})", self.judul, self.penulis, self.tahun)
+        if self.tahun == 0 {
+            format!("{} - {} (tahun ?)", self.judul, self.penulis)
+        } else {
+            format!("{} - {} ({})", self.judul, self.penulis, self.tahun)
+        }
     }
 }
 
