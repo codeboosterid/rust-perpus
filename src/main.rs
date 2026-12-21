@@ -78,6 +78,16 @@ impl Buku {
     }
 }
 
+impl IdBuku {
+    fn indeks(self)->Option<usize> {
+        if self.0 == 0 || self.0 > JUMLAH {
+            None
+        }else{
+            Some(self.0-1)
+        }
+    }
+}
+
 fn tampilkan(status: &[StatusBuku; JUMLAH]) {
     for i in 0..JUMLAH {
         let buku = &KATALOG[i];
@@ -130,13 +140,10 @@ fn kembalikan(status: &mut [StatusBuku; JUMLAH], id: IdBuku) {
 }
 
 fn cek_peminjam(status: &[StatusBuku; JUMLAH], id: IdBuku) {
-    let nomor = id.0;
-    if nomor == 0 || nomor > JUMLAH {
-        println!("Nomor {nomor} tidak ada.");
+    let Some(i) = id.indeks() else {
+        println!("Nomor {} tidak ada.", id.0);
         return;
-    }
-
-    let i = nomor - 1;
+    };
     if let StatusBuku::Dipinjam { anggota } = status[i] {
         println!(
             "\"{}\" sedang dipinjam anggota #{anggota}.",
